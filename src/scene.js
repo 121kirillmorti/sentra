@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 // Palette: black, red accent, white.
-const RED = 0xe5202e;
+const ACCENT = 0x3ce05a;
 const INK = 0x0b0b0c;
 const STEEL = 0x2a2a2d;
 const WHITE = 0xffffff;
@@ -35,28 +35,44 @@ function cable(points, target, color = 0x111114) {
 // ---------- Camera module (detailed) ----------
 export function makeCameraModule() {
   const g = new THREE.Group();
-  const body = mesh(new THREE.CylinderGeometry(0.42, 0.46, 0.9, 48), mat(INK, { metalness: 0.7, roughness: 0.25 }), [0, 0, 0], [Math.PI / 2, 0, 0]);
-  const ring = mesh(new THREE.TorusGeometry(0.44, 0.03, 16, 64), glow(RED, 1.4), [0, 0, 0.42]);
-  const lensBarrel = mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.42, 40), mat(STEEL, { metalness: 0.9, roughness: 0.2 }), [0, 0, 0.62], [Math.PI / 2, 0, 0]);
-  const glass = mesh(new THREE.CircleGeometry(0.22, 40), new THREE.MeshStandardMaterial({ color: 0x0a1a2a, metalness: 1, roughness: 0.05, emissive: 0x0a2233, emissiveIntensity: 0.6 }), [0, 0, 0.84]);
-  const cap = mesh(new THREE.SphereGeometry(0.1, 24, 16), glow(RED, 3), [0, 0, 0.87]);
-  g.add(body, ring, lensBarrel, glass, cap);
-  g.add(ringMesh(0.3, 0.012, 0x3a3a40, [0, 0, 0.66]));
-  g.add(ringMesh(0.38, 0.018, INK, [0, 0, 0.62]));
-  g.add(mesh(new THREE.TorusGeometry(0.46, 0.02, 10, 64), mat(STEEL, { metalness: 0.9 }), [0, 0, 0.12], [Math.PI / 2, 0, 0]));
-  screws(0.36, 6, -0.0, g, 0.02);
-  for (let k = 0; k < 5; k++) g.add(mesh(new THREE.BoxGeometry(0.32, 0.02, 0.05), mat(INK), [0, -0.2 + k * 0.1, -0.455], [0, 0, 0]));
-  g.add(mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.04, 48), mat(0x0e0e10, { metalness: 0.6 }), [0, 0, -0.48], [Math.PI / 2, 0, 0]));
-  g.add(mesh(new THREE.BoxGeometry(0.06, 0.06, 0.06), glow(0x00e0ff, 1.8), [0.3, 0.28, 0.2]));
-  // IR LEDs around the front
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    g.add(mesh(new THREE.SphereGeometry(0.045, 12, 10), glow(0xffffff, 2.5), [Math.cos(a) * 0.34, Math.sin(a) * 0.34, 0.6]));
+  const shell = mat(0x17181b, { metalness: 0.75, roughness: 0.22 });
+  const trim = mat(0xbfc3c9, { metalness: 1, roughness: 0.18 });
+  const green = glow(ACCENT, 1.6);
+  // main housing: lathe profile for a smooth bullet body
+  const pts = [[0.0, -0.5], [0.36, -0.5], [0.42, -0.42], [0.44, -0.2], [0.44, 0.2], [0.42, 0.38], [0.36, 0.46]].map(([r, y]) => new THREE.Vector2(r, y));
+  const housing = mesh(new THREE.LatheGeometry(pts, 64), shell, [0, 0, 0], [Math.PI / 2, 0, 0]);
+  g.add(housing);
+  // front bezel with brushed trim ring
+  g.add(ringMesh(0.44, 0.025, 0xbfc3c9, [0, 0, 0.42]));
+  g.add(ringMesh(0.36, 0.012, 0x2a2b30, [0, 0, 0.44]));
+  // lens barrel: 3 stepped cylinders
+  g.add(mesh(new THREE.CylinderGeometry(0.3, 0.32, 0.12, 48), mat(0x0b0b0d, { metalness: 0.9, roughness: 0.3 }), [0, 0, 0.5], [Math.PI / 2, 0, 0]));
+  g.add(mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.2, 48), trim, [0, 0, 0.6], [Math.PI / 2, 0, 0]));
+  g.add(ringMesh(0.22, 0.01, 0x101012, [0, 0, 0.71]));
+  // glass: physical material with clearcoat reflection
+  const glass = mesh(new THREE.CircleGeometry(0.2, 64), new THREE.MeshPhysicalMaterial({ color: 0x06121a, metalness: 0.1, roughness: 0.02, clearcoat: 1, clearcoatRoughness: 0.02, emissive: 0x0a2a14, emissiveIntensity: 0.8 }), [0, 0, 0.72]);
+  g.add(glass);
+  // inner lens rings (depth illusion)
+  for (let k = 0; k < 3; k++) g.add(ringMesh(0.06 + k * 0.045, 0.005, 0x1a3a26, [0, 0, 0.725 + k * 0.001]));
+  g.add(mesh(new THREE.SphereGeometry(0.035, 16, 12), green, [0.08, 0.08, 0.74]));
+  // IR ring: 16 LEDs on the front face
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    g.add(mesh(new THREE.SphereGeometry(0.03, 10, 8), glow(0xffffff, 2.2), [Math.cos(a) * 0.36, Math.sin(a) * 0.36, 0.5]));
   }
-  // mounting arm + base
-  const arm = mesh(new THREE.BoxGeometry(0.12, 0.9, 0.12), mat(STEEL, { metalness: 0.8 }), [0, -0.78, -0.22]);
-  const base = mesh(new THREE.CylinderGeometry(0.42, 0.46, 0.08, 48), mat(INK, { metalness: 0.6 }), [0, -1.25, -0.22]);
-  g.add(arm, base);
+  // status LED on top, sunshield ridge
+  g.add(mesh(new THREE.BoxGeometry(0.06, 0.02, 0.06), green, [0, 0.42, 0.22]));
+  g.add(mesh(new THREE.BoxGeometry(0.8, 0.03, 0.2), shell, [0, 0.44, 0.42]));
+  // screws on back cap
+  screws(0.3, 6, -0.46, g, 0.02);
+  // rear cap + cable gland
+  g.add(mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 32), mat(0x0e0e10), [0, 0, -0.54], [Math.PI / 2, 0, 0]));
+  g.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.1, 16), trim, [0, -0.2, -0.56], [Math.PI / 2, 0, 0]));
+  // mounting bracket: arm + base plate + bolts
+  g.add(mesh(new THREE.BoxGeometry(0.14, 0.9, 0.14), mat(0x2a2b30, { metalness: 0.8, roughness: 0.3 }), [0, -0.8, -0.24]));
+  g.add(mesh(new THREE.CylinderGeometry(0.42, 0.46, 0.08, 48), shell, [0, -1.27, -0.24]));
+  screws(0.32, 4, -1.23, g, 0.025);
+  cable([[0, -0.56, -0.5], [0.1, -0.9, -0.5], [0.05, -1.2, -0.45], [0.02, -1.4, -0.3]], g);
   return g;
 }
 
@@ -74,7 +90,7 @@ const BONES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 
 export function makeSkeleton() {
   const g = new THREE.Group();
   const pts = JOINTS.map(([x, y]) => {
-    const s = mesh(new THREE.SphereGeometry(0.045, 14, 12), glow(RED, 2.4), [x, y, 0]);
+    const s = mesh(new THREE.SphereGeometry(0.045, 14, 12), glow(ACCENT, 2.4), [x, y, 0]);
     g.add(s);
     return s;
   });
@@ -100,20 +116,20 @@ function limb(parent, x, y, uLen, fLen, m) {
   return { sh, el };
 }
 
-export function makePerson({ suit = 0x161618 } = {}) {
+export function makePerson({ suit = 0x3ce05a } = {}) {
   const g = new THREE.Group();
   const cloth = mat(suit, { roughness: 0.75 });
-  const skin = mat(0xd6d6d6, { roughness: 0.55 });
+  const skin = mat(0xf4f4f4, { roughness: 0.5 });
   g.add(mesh(new THREE.CapsuleGeometry(0.22, 0.55, 6, 16), cloth, [0, 1.2, 0]));
   g.add(mesh(new THREE.SphereGeometry(0.17, 28, 20), skin, [0, 1.98, 0]));
-  g.add(mesh(new THREE.BoxGeometry(0.07, 0.34, 0.03), glow(RED, 1.2), [0, 1.25, 0.22]));
+  g.add(mesh(new THREE.BoxGeometry(0.07, 0.34, 0.03), glow(ACCENT, 1.2), [0, 1.25, 0.22]));
   g.add(mesh(new THREE.SphereGeometry(0.182, 24, 16, 0, TAU, 0, Math.PI * 0.5), mat(0x0d0d0f, { roughness: 0.9 }), [0, 2.0, -0.01]));
   g.add(mesh(new THREE.TorusGeometry(0.11, 0.025, 10, 32), mat(STEEL), [0, 1.8, 0], [Math.PI / 2, 0, 0]));
   const arms = { l: limb(g, -0.3, 1.5, 0.32, 0.3, cloth), r: limb(g, 0.3, 1.5, 0.32, 0.3, cloth) };
-  const legs = { l: limb(g, -0.12, 0.85, 0.42, 0.42, mat(0x0c0c0d)), r: limb(g, 0.12, 0.85, 0.42, 0.42, mat(0x0c0c0d)) };
+  const legs = { l: limb(g, -0.12, 0.85, 0.42, 0.42, mat(0xdcdce2, { roughness: 0.6 })), r: limb(g, 0.12, 0.85, 0.42, 0.42, mat(0xdcdce2, { roughness: 0.6 })) };
   for (const side of [-1, 1]) {
     g.add(mesh(new THREE.SphereGeometry(0.06, 12, 10), skin, [side * 0.3, 1.14, 0]));
-    g.add(mesh(new THREE.BoxGeometry(0.14, 0.07, 0.26), mat(0x050505), [side * 0.12, 0.04, 0.05]));
+    g.add(mesh(new THREE.BoxGeometry(0.14, 0.07, 0.26), mat(0x101012), [side * 0.12, 0.04, 0.05]));
   }
   return { group: g, arms, legs };
 }
@@ -154,7 +170,7 @@ function makeScreen() {
   tex.colorSpace = THREE.SRGBColorSpace;
   const draw = (t) => {
     ctx.fillStyle = '#070708'; ctx.fillRect(0, 0, c.width, c.height);
-    ctx.fillStyle = '#e5202e'; ctx.fillRect(0, 0, c.width, 54);
+    ctx.fillStyle = '#3ce05a'; ctx.fillRect(0, 0, c.width, 54);
     ctx.fillStyle = '#fff'; ctx.font = 'bold 24px JetBrains Mono, monospace';
     ctx.fillText('SENTRA · LIVE', 20, 36);
     ctx.font = '20px JetBrains Mono, monospace';
@@ -169,7 +185,7 @@ function makeScreen() {
       const [x1, y1] = P(a), [x2, y2] = P(b); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
     });
     ctx.stroke();
-    ctx.fillStyle = '#e5202e';
+    ctx.fillStyle = '#3ce05a';
     for (let i = 0; i < JOINTS.length; i++) { const [x, y] = P(i); ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill(); }
     // stats
     ctx.fillStyle = '#fff';
@@ -181,11 +197,11 @@ function makeScreen() {
     ctx.fillText('12 мин', 420, 260);
     ctx.font = '20px Inter, sans-serif'; ctx.fillStyle = '#d5d5d5';
     ctx.fillText('простой участка 3', 420, 290);
-    ctx.fillStyle = '#e5202e'; ctx.font = 'bold 22px JetBrains Mono, monospace';
+    ctx.fillStyle = '#3ce05a'; ctx.font = 'bold 22px JetBrains Mono, monospace';
     ctx.fillText('ALERT · каска не обнаружена', 420, 350);
     // scan line
     const y = (t * 120) % c.height;
-    ctx.fillStyle = 'rgba(229,32,46,0.35)'; ctx.fillRect(0, y, c.width, 4);
+    ctx.fillStyle = 'rgba(60,224,90,0.35)'; ctx.fillRect(0, y, c.width, 4);
     tex.needsUpdate = true;
   };
   return { tex, draw };
@@ -201,7 +217,7 @@ export function makeDesk() {
   const mon = new THREE.Group();
   mon.position.set(0, 1.34, -0.2);
   mon.add(mesh(new THREE.BoxGeometry(1.9, 1.1, 0.06), mat(0x050506, { metalness: 0.7 })));
-  mon.add(mesh(new THREE.BoxGeometry(1.92, 1.12, 0.02), glow(RED, 0.5), [0, 0, 0.036]));
+  mon.add(mesh(new THREE.BoxGeometry(1.92, 1.12, 0.02), glow(ACCENT, 0.5), [0, 0, 0.036]));
   for (let k = 0; k < 6; k++) mon.add(mesh(new THREE.BoxGeometry(0.9, 0.012, 0.01), mat(INK), [0, -0.35 + k * 0.06, -0.035]));
   mon.add(mesh(new THREE.SphereGeometry(0.02, 8, 8), glow(0x00ff88, 3), [0.85, -0.5, 0.035]));
   const scr = makeScreen();
@@ -243,10 +259,10 @@ export function makeDoor(onCount) {
   g.add(mesh(new THREE.BoxGeometry(0.22, 2.6, 0.22), mat(STEEL), [1.2, 1.3, 0.6]));
   g.add(mesh(new THREE.BoxGeometry(2.62, 0.22, 0.22), mat(STEEL), [0, 2.6, 0.6]));
   // glowing zone line on the floor
-  g.add(mesh(new THREE.BoxGeometry(0.06, 0.02, 3.0), glow(RED, 2.5), [0, 0.01, 0.6]));
+  g.add(mesh(new THREE.BoxGeometry(0.06, 0.02, 3.0), glow(ACCENT, 2.5), [0, 0.01, 0.6]));
   g.add(mesh(new THREE.PlaneGeometry(9, 5), mat(0x0a0a0b), [0, 0, 0], [-Math.PI / 2, 0, 0]));
   const walkers = [0, 1.7, 3.4].map((off, i) => {
-    const p = makePerson({ suit: i % 2 ? 0x1d1d20 : 0x0f0f11 });
+    const p = makePerson({ suit: i % 2 ? 0x3ce05a : 0x2bb34a });
     p.group.rotation.y = Math.PI / 2;
     p.off = off;
     p.last = -10;
@@ -274,7 +290,7 @@ export function makeTurnstile() {
   const rotor = new THREE.Group();
   rotor.position.set(0, 1.0, 0);
   for (let i = 0; i < 3; i++) {
-    const arm = mesh(new THREE.BoxGeometry(0.9, 0.07, 0.07), glow(RED, 1.1), [0.45, 0, 0]);
+    const arm = mesh(new THREE.BoxGeometry(0.9, 0.07, 0.07), glow(ACCENT, 1.1), [0.45, 0, 0]);
     const piv = new THREE.Group();
     piv.rotation.y = (i / 3) * Math.PI * 2;
     piv.add(arm);
@@ -317,17 +333,18 @@ export function createStage(canvas, { onCount } = {}) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
 
-  scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x101010, 0.6));
   const key = new THREE.DirectionalLight(0xffffff, 1.4);
   key.position.set(3, 5, 4);
   scene.add(key);
-  const rim = new THREE.PointLight(RED, 9, 12, 1.6);
+  const rim = new THREE.PointLight(ACCENT, 9, 12, 1.6);
   rim.position.set(-3, 2.5, 3);
   scene.add(rim);
 
   const plate = mesh(new THREE.CircleGeometry(9, 64), mat(0x060607, { roughness: 0.9 }), [0, -0.03, 0], [-Math.PI / 2, 0, 0]);
   scene.add(plate);
-  const grid = new THREE.GridHelper(14, 28, 0x2a0a0e, 0x161618);
+  const grid = new THREE.GridHelper(14, 28, 0x0f3320, 0x1c1c20);
   grid.position.y = -0.02;
   scene.add(grid);
 

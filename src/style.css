@@ -1,5 +1,5 @@
 :root {
-  --red: #e5202e;
+  --red: #3ce05a;
   --black: #070708;
   --white: #ffffff;
   --soft: rgba(255, 255, 255, 0.72);
@@ -75,8 +75,8 @@ p { margin: 0; color: var(--soft); font-size: 17px; line-height: 1.55; }
   font-family: inherit;
 }
 .btn:hover { transform: translateY(-2px); }
-.btn-red { background: var(--red); color: var(--white); box-shadow: 0 10px 30px rgba(229,32,46,.35); }
-.btn-red:hover { box-shadow: 0 14px 40px rgba(229,32,46,.5); }
+.btn-red { background: var(--red); color: #05120a; box-shadow: 0 10px 30px rgba(60,224,90,.35); }
+.btn-red:hover { box-shadow: 0 14px 40px rgba(60,224,90,.5); }
 .btn-ghost { border-color: var(--line); color: var(--white); background: rgba(255,255,255,.04); }
 .btn.sm { padding: 9px 16px; font-size: 13px; }
 .row { display: flex; gap: 12px; flex-wrap: wrap; }
@@ -91,7 +91,7 @@ p { margin: 0; color: var(--soft); font-size: 17px; line-height: 1.55; }
 }
 .glass::before {
   content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(229,32,46,.22), transparent 60%);
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(60,224,90,.22), transparent 60%);
   opacity: 0; transition: opacity .3s;
 }
 .glass:hover::before { opacity: 1; }
@@ -124,8 +124,8 @@ p { margin: 0; color: var(--soft); font-size: 17px; line-height: 1.55; }
 .stat { padding: 20px; display: flex; flex-direction: column; gap: 6px; }
 .stat b { font-family: 'Unbounded', sans-serif; font-size: 26px; }
 .stat span { font-size: 14px; color: var(--soft); }
-.stat.red { border-color: rgba(229,32,46,.6); }
-.stat.red b { color: var(--red); }
+.stat.red { border-color: rgba(60,224,90,.6); }
+.stat.red b { color: var(--white); }
 
 .tg { padding: 22px; display: flex; flex-direction: column; gap: 12px; }
 .tg-head { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; }
