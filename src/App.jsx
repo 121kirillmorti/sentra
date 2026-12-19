@@ -1,9 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { createStage } from './scene.js';
 
-// Telegram handle for the bot / contact. Change it here.
-const TG = 'Femboyak228';
-const tgLink = (text) => `https://t.me/${TG}?text=${encodeURIComponent(text)}`;
 
 function Split({ text, className = '' }) {
   return (
@@ -83,17 +80,6 @@ export default function App() {
       <canvas ref={canvas} className="stage-canvas" aria-hidden="true" />
       <div className="vignette" />
 
-      <Glass as="header" className="nav">
-        <a href="#top" className="logo"><span className="logo-dot" />SENTRA</a>
-        <nav>
-          <a href="#retail">Примеры</a>
-          <a href="#how">Как работает</a>
-          <a href="#desk">Оператор</a>
-          <a href="#integrations">Интеграции</a>
-        </nav>
-        <a href={tgLink('Здравствуйте! Хочу SENTRA на свой объект.')} className="btn btn-red sm" target="_blank" rel="noopener">Telegram</a>
-      </Glass>
-
       <main>
         <section id="top" className="screen hero">
           <div className="col">
@@ -102,7 +88,6 @@ export default function App() {
             <p className="claim reveal">Камеры видят процесс.<br />Считают время и события.</p>
             <p className="lead reveal">Учёт по уже установленным камерам. Без видео в облаке.</p>
             <div className="row reveal">
-              <a href={tgLink('Здравствуйте! Хочу пилот SENTRA.')} className="btn btn-red" target="_blank" rel="noopener">Попасть в пилот</a>
               <a href="#retail" className="btn btn-ghost">Как это работает ↓</a>
             </div>
             <div className="chips reveal">
@@ -182,14 +167,12 @@ export default function App() {
               <div className="tg-head"><span className="tg-dot" />SENTRA · бот</div>
               <div className="bubble">🔴 Алерт: каска не обнаружена, участок 3<em>12:41</em></div>
               <div className="bubble">Магазин · зона у входа: 47 проходов за час<em>12:43</em></div>
-              <a href={tgLink('Здравствуйте! Хочу подключить SENTRA в Telegram.')} className="btn btn-red" target="_blank" rel="noopener">Подключить Telegram</a>
             </Glass>
 
             <div className="cta">
               <h3>Ищем первые объекты для пилота.</h3>
-              <a href={tgLink('Здравствуйте! Хочу пилот SENTRA.')} className="btn btn-red" target="_blank" rel="noopener">Написать в Telegram</a>
             </div>
-            <p className="foot">SENTRA · видео не записывается · распознавание лиц только с согласия</p>
+            
           </div>
         </section>
       </main>

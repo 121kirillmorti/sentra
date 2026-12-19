@@ -15,6 +15,22 @@ const mesh = (geo, m, pos = [0, 0, 0], rot = [0, 0, 0]) => {
   return o;
 };
 const smooth = (t) => t * t * (3 - 2 * t);
+// ---------- Detail helpers (screws, vents, ports, cables, props) ----------
+const TAU = Math.PI * 2;
+function ring(r, tube, color, pos, rot = [0, 0, 0]) {
+  return mesh(new THREE.TorusGeometry(r, tube, 12, 72), mat(color, { metalness: 0.85, roughness: 0.22 }), pos, rot);
+}
+function screws(radius, count, z, target, size = 0.02) {
+  for (let i = 0; i < count; i++) {
+    const a = (i / count) * TAU;
+    target.add(mesh(new THREE.CylinderGeometry(size, size, 0.03, 10), mat(0x9a9aa0, { metalness: 1, roughness: 0.3 }), [Math.cos(a) * radius, Math.sin(a) * radius, z], [Math.PI / 2, 0, 0]));
+  }
+}
+function cable(points, target, color = 0x111114) {
+  const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)));
+  target.add(mesh(new THREE.TubeGeometry(curve, 48, 0.02, 8, false), mat(color, { roughness: 0.8 })));
+}
+
 
 // ---------- Camera module (detailed) ----------
 export function makeCameraModule() {
@@ -25,6 +41,13 @@ export function makeCameraModule() {
   const glass = mesh(new THREE.CircleGeometry(0.22, 40), new THREE.MeshStandardMaterial({ color: 0x0a1a2a, metalness: 1, roughness: 0.05, emissive: 0x0a2233, emissiveIntensity: 0.6 }), [0, 0, 0.84]);
   const cap = mesh(new THREE.SphereGeometry(0.1, 24, 16), glow(RED, 3), [0, 0, 0.87]);
   g.add(body, ring, lensBarrel, glass, cap);
+  g.add(ring(0.3, 0.012, 0x3a3a40, [0, 0, 0.66]));
+  g.add(ring(0.38, 0.018, INK, [0, 0, 0.62]));
+  g.add(mesh(new THREE.TorusGeometry(0.46, 0.02, 10, 64), mat(STEEL, { metalness: 0.9 }), [0, 0, 0.12], [Math.PI / 2, 0, 0]));
+  screws(0.36, 6, -0.0, g, 0.02);
+  for (let k = 0; k < 5; k++) g.add(mesh(new THREE.BoxGeometry(0.32, 0.02, 0.05), mat(INK), [0, -0.2 + k * 0.1, -0.455], [0, 0, 0]));
+  g.add(mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.04, 48), mat(0x0e0e10, { metalness: 0.6 }), [0, 0, -0.48], [Math.PI / 2, 0, 0]));
+  g.add(mesh(new THREE.BoxGeometry(0.06, 0.06, 0.06), glow(0x00e0ff, 1.8), [0.3, 0.28, 0.2]));
   // IR LEDs around the front
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2;
@@ -84,8 +107,14 @@ export function makePerson({ suit = 0x161618 } = {}) {
   g.add(mesh(new THREE.CapsuleGeometry(0.22, 0.55, 6, 16), cloth, [0, 1.2, 0]));
   g.add(mesh(new THREE.SphereGeometry(0.17, 28, 20), skin, [0, 1.98, 0]));
   g.add(mesh(new THREE.BoxGeometry(0.07, 0.34, 0.03), glow(RED, 1.2), [0, 1.25, 0.22]));
+  g.add(mesh(new THREE.SphereGeometry(0.182, 24, 16, 0, TAU, 0, Math.PI * 0.5), mat(0x0d0d0f, { roughness: 0.9 }), [0, 2.0, -0.01]));
+  g.add(mesh(new THREE.TorusGeometry(0.11, 0.025, 10, 32), mat(STEEL), [0, 1.8, 0], [Math.PI / 2, 0, 0]));
   const arms = { l: limb(g, -0.3, 1.5, 0.32, 0.3, cloth), r: limb(g, 0.3, 1.5, 0.32, 0.3, cloth) };
   const legs = { l: limb(g, -0.12, 0.85, 0.42, 0.42, mat(0x0c0c0d)), r: limb(g, 0.12, 0.85, 0.42, 0.42, mat(0x0c0c0d)) };
+  for (const side of [-1, 1]) {
+    g.add(mesh(new THREE.SphereGeometry(0.06, 12, 10), skin, [side * 0.3, 1.14, 0]));
+    g.add(mesh(new THREE.BoxGeometry(0.14, 0.07, 0.26), mat(0x050505), [side * 0.12, 0.04, 0.05]));
+  }
   return { group: g, arms, legs };
 }
 
@@ -172,6 +201,9 @@ export function makeDesk() {
   const mon = new THREE.Group();
   mon.position.set(0, 1.34, -0.2);
   mon.add(mesh(new THREE.BoxGeometry(1.9, 1.1, 0.06), mat(0x050506, { metalness: 0.7 })));
+  mon.add(mesh(new THREE.BoxGeometry(1.92, 1.12, 0.02), glow(RED, 0.5), [0, 0, 0.036]));
+  for (let k = 0; k < 6; k++) mon.add(mesh(new THREE.BoxGeometry(0.9, 0.012, 0.01), mat(INK), [0, -0.35 + k * 0.06, -0.035]));
+  mon.add(mesh(new THREE.SphereGeometry(0.02, 8, 8), glow(0x00ff88, 3), [0.85, -0.5, 0.035]));
   const scr = makeScreen();
   mon.add(mesh(new THREE.PlaneGeometry(1.76, 0.99), new THREE.MeshBasicMaterial({ map: scr.tex }), [0, 0, 0.032]));
   mon.add(mesh(new THREE.BoxGeometry(0.12, 0.5, 0.06), mat(STEEL), [0, -0.8, -0.04]));
@@ -182,7 +214,13 @@ export function makeDesk() {
   for (let r = 0; r < 4; r++) for (let c = 0; c < 10; c++) {
     g.add(mesh(new THREE.BoxGeometry(0.075, 0.02, 0.06), mat(0x1f1f23), [-0.44 + c * 0.098, 0.905, 0.42 + r * 0.06]));
   }
+  g.add(mesh(new THREE.BoxGeometry(0.42, 0.012, 0.36), mat(0x0a0a0c), [0.7, 0.85, 0.55]));
   g.add(mesh(new THREE.SphereGeometry(0.07, 20, 14), mat(0x111114), [0.7, 0.9, 0.5], [0, 0, 0]));
+  g.add(mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.2, 24), mat(0xf4f4f4, { roughness: 0.3 }), [-1.05, 0.96, 0.6]));
+  g.add(mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.02, 24), mat(0x2a1208), [-1.05, 1.07, 0.6]));
+  g.add(mesh(new THREE.CylinderGeometry(0.1, 0.07, 0.2, 16), mat(0x2c3a2c), [1.15, 0.96, -0.2]));
+  for (let k = 0; k < 6; k++) { const a = k * 1.1; g.add(mesh(new THREE.SphereGeometry(0.1, 12, 10), mat(0x2f6b3a, { roughness: 0.7 }), [1.15 + Math.cos(a) * 0.1, 1.2 + (k % 2) * 0.1, -0.2 + Math.sin(a) * 0.1])); }
+  cable([[-0.5, 0.9, 0.9], [-0.8, 0.8, 1.2], [-1.2, 0.2, 1.4], [-1.6, 0.02, 1.2]], g);
   // operator, seated on a chair behind the keyboard
   const person = makePerson();
   person.group.position.set(0, -0.35, 1.5);
@@ -287,6 +325,8 @@ export function createStage(canvas, { onCount } = {}) {
   rim.position.set(-3, 2.5, 3);
   scene.add(rim);
 
+  const plate = mesh(new THREE.CircleGeometry(9, 64), mat(0x060607, { roughness: 0.9 }), [0, -0.03, 0], [-Math.PI / 2, 0, 0]);
+  scene.add(plate);
   const grid = new THREE.GridHelper(14, 28, 0x2a0a0e, 0x161618);
   grid.position.y = -0.02;
   scene.add(grid);
@@ -352,6 +392,7 @@ export function createStage(canvas, { onCount } = {}) {
     // animations
     groups.cam.content.rotation.y = Math.sin(t * 0.5) * 0.6;
     groups.cam.content.rotation.x = Math.sin(t * 0.37) * 0.12;
+    groups.cam.position.y = 1.1 + Math.sin(t * 0.9) * 0.06;
     groups.skel.content.rotation.y = Math.sin(t * 0.6) * 0.5;
     desk.draw(t);
     poseType(desk.person, t);
