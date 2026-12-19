@@ -17,7 +17,7 @@ const mesh = (geo, m, pos = [0, 0, 0], rot = [0, 0, 0]) => {
 const smooth = (t) => t * t * (3 - 2 * t);
 // ---------- Detail helpers (screws, vents, ports, cables, props) ----------
 const TAU = Math.PI * 2;
-function ring(r, tube, color, pos, rot = [0, 0, 0]) {
+function ringMesh(r, tube, color, pos, rot = [0, 0, 0]) {
   return mesh(new THREE.TorusGeometry(r, tube, 12, 72), mat(color, { metalness: 0.85, roughness: 0.22 }), pos, rot);
 }
 function screws(radius, count, z, target, size = 0.02) {
@@ -41,8 +41,8 @@ export function makeCameraModule() {
   const glass = mesh(new THREE.CircleGeometry(0.22, 40), new THREE.MeshStandardMaterial({ color: 0x0a1a2a, metalness: 1, roughness: 0.05, emissive: 0x0a2233, emissiveIntensity: 0.6 }), [0, 0, 0.84]);
   const cap = mesh(new THREE.SphereGeometry(0.1, 24, 16), glow(RED, 3), [0, 0, 0.87]);
   g.add(body, ring, lensBarrel, glass, cap);
-  g.add(ring(0.3, 0.012, 0x3a3a40, [0, 0, 0.66]));
-  g.add(ring(0.38, 0.018, INK, [0, 0, 0.62]));
+  g.add(ringMesh(0.3, 0.012, 0x3a3a40, [0, 0, 0.66]));
+  g.add(ringMesh(0.38, 0.018, INK, [0, 0, 0.62]));
   g.add(mesh(new THREE.TorusGeometry(0.46, 0.02, 10, 64), mat(STEEL, { metalness: 0.9 }), [0, 0, 0.12], [Math.PI / 2, 0, 0]));
   screws(0.36, 6, -0.0, g, 0.02);
   for (let k = 0; k < 5; k++) g.add(mesh(new THREE.BoxGeometry(0.32, 0.02, 0.05), mat(INK), [0, -0.2 + k * 0.1, -0.455], [0, 0, 0]));
